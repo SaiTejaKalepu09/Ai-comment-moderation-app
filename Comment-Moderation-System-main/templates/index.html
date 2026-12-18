@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comment Moderation System</title>
+  <link rel="icon" type="image/x-icon"
+    href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9hp2YqJKw4QYdcnivOuGHyFPurZvxgRSsew&s">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{url_for('static', filename='js/bootstrap.bundle.min.js')}}"></script>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="site-nav px-4 py-3">
+    <div class="d-flex align-items-center justify-content-between flex-wrap">
+      <div class="d-flex align-items-center gap-2">
+        <span class="brand-badge">CMS</span>
+        <span class="brand-text">Comment Moderation System</span>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="nav-link active-link" href="/">Home</a>
+        <a class="nav-link" href="#about">About</a>
+        <a class="nav-link" href="/history">History</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container page-wrap py-4">
+
+    <!-- HERO CARD -->
+    <div class="card border-0 shadow-sm mb-3 hero-card">
+      <div class="card-body">
+        <div class="hero-eyebrow"><span class="hero-dot"></span> Live moderation demo</div>
+        <h1 class="h4 mb-1">Social Media Comment Moderation</h1>
+        <p class="text-secondary mb-0">Review public comments under real news-based social media posts.</p>
+      </div>
+    </div>
+
+    <!-- POST CARD -->
+    <article class="card border-0 shadow-sm overflow-hidden post-card">
+
+      <!-- Post Header -->
+      <div class="card-body border-bottom post-header">
+        <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+          <div class="d-flex align-items-center gap-3">
+            <div class="avatar" id="profile-avatar">CS</div>
+            <div>
+              <div class="fw-bold" id="profile-name">Cricket Social Desk</div>
+              <div class="small text-secondary" id="profile-meta">@cricketsocialdesk - Apr 29, 2026</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="source-chip">News post</span>
+            <button class="btn btn-outline-primary btn-sm fw-semibold px-3">Follow</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post Image Carousel -->
+      <div id="postCarousel" class="carousel slide" data-bs-ride="false">
+        <div class="carousel-indicators">
+          <button type="button" data-bs-target="#postCarousel" data-bs-slide-to="0" class="active" aria-current="true"
+            aria-label="Post 1"></button>
+          <button type="button" data-bs-target="#postCarousel" data-bs-slide-to="1" aria-label="Post 2"></button>
+          <button type="button" data-bs-target="#postCarousel" data-bs-slide-to="2" aria-label="Post 3"></button>
+        </div>
+        <div class="carousel-inner">
+          <div class="carousel-item active">
+            <img class="d-block w-100 post-image"
+              src="https://images.indianexpress.com/2026/04/RIYAN-PARAG-VAPING.jpg?w=1200"
+              alt="Riyan Parag vaping controversy post">
+          </div>
+          <div class="carousel-item">
+            <img class="d-block w-100 post-image"
+              src="https://akm-img-a-in.tosshub.com/indiatoday/images/breaking_news/202603/lpg-crisis-131754507-16x9_0.jpg?VersionId=a2mJ1YdqvZISC2MEUfHWDinGTGhS3S6.&size=690:388"
+              alt="LPG gas shortage post">
+          </div>
+          <div class="carousel-item">
+            <img class="d-block w-100 post-image"
+              src="https://sabrangindia.in/wp-content/uploads/2025/02/ranveer1_cover.jpg"
+              alt="Ranveer Allahbadia controversy post">
+          </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#postCarousel" data-bs-slide="prev">
+          <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#postCarousel" data-bs-slide="next">
+          <span class="carousel-control-next-icon"></span>
+        </button>
+      </div>
+
+      <!-- Post Body -->
+      <div class="card-body">
+        <div class="d-flex justify-content-between gap-3 flex-wrap text-secondary small mb-3 post-stats">
+          <div class="d-flex gap-3 fw-semibold">
+            <span id="like-count">48.6K likes</span>
+            <span id="comment-count">9.2K comments</span>
+          </div>
+          <span id="location">IPL 2026</span>
+        </div>
+        <p class="mb-3 lh-base caption-card" id="caption"></p>
+        <div class="d-flex flex-wrap gap-2" id="tags"></div>
+      </div>
+
+      <!-- Comments Section -->
+      <section class="bg-light border-top p-3 comments-panel">
+        <h2 class="h5 mb-3">Public comments</h2>
+
+        <!-- Existing comment list -->
+        <div class="d-grid gap-3 mb-3" id="comment-list"></div>
+
+        <!-- Comment form -->
+        <form onsubmit="addComment(event)">
+          <label class="form-label fw-semibold" for="comment-input">Write a comment</label>
+          <textarea class="form-control comment-textarea" id="comment-input" maxlength="500"
+            placeholder="Add your comment to this post..."></textarea>
+          <div class="invalid-feedback d-block visually-hidden" id="empty-msg">Please write a comment before posting.
+          </div>
+
+          <!--  PREDICTION RESULT — shown inline after submit -->
+          <div id="prediction-result"
+            class="prediction-banner visually-hidden mt-2 p-2 rounded d-flex align-items-center gap-2">
+            <span id="prediction-icon" class="fs-5"></span>
+            <div>
+              <span id="prediction-label" class="fw-bold"></span>
+              <span class="text-muted small ms-1" id="prediction-sub"></span>
+            </div>
+          </div>
+
+          <!-- ERROR BANNER — shown if API call fails -->
+          <div id="error-banner"
+            class="visually-hidden mt-2 p-2 rounded d-flex align-items-center gap-2 bg-warning-subtle border border-warning text-warning-emphasis">
+            <span class="fs-5">⚠️</span>
+            <div>
+              <span class="fw-bold">Error</span>
+              <span class="text-muted small ms-1" id="error-msg"></span>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-2 flex-wrap mt-3">
+            <button class="btn btn-primary fw-semibold" type="submit" id="post-btn">Post Comment</button>
+            <button class="btn btn-secondary fw-semibold" type="button" onclick="clearComment()">Clear</button>
+            <span class="text-secondary small ms-sm-auto"><span id="char-count">0</span> / 500</span>
+          </div>
+        </form>
+      </section>
+    </article>
+
+    <!-- ABOUT SECTION -->
+    <section class="mt-4 page-section" id="about">
+      <h2 class="h5 mb-3 about-title">About the System</h2>
+      <p class="text-secondary mb-3">
+        This project demonstrates an intelligent comment moderation system designed to analyze and filter
+        user-generated content on social media platforms. It focuses on identifying harmful, abusive, or
+        inappropriate language before such content is displayed publicly.
+      </p>
+      <div class="about-list">
+        <div class="about-item"><strong>Objective</strong> Detect and classify offensive, toxic, or abusive comments
+          using natural language processing techniques.</div>
+        <div class="about-item"><strong>Dataset</strong> Simulates real-world scenarios using news-based posts with
+          diverse user reactions including neutral, critical, and harmful comments.</div>
+        <div class="about-item"><strong>Moderation Flow</strong> Comments are analyzed before publishing and categorized
+          as safe, offensive, or requiring review.</div>
+        <div class="about-item"><strong>Technology</strong> Designed to integrate with machine learning models such as
+          BERT for accurate text classification.</div>
+        <div class="about-item"><strong>Use Case</strong> Applicable to social media platforms, forums, and online
+          communities to maintain healthy discussions.</div>
+        <div class="about-item"><strong>Future Scope</strong> Integration with BERT for real-time, high-accuracy
+          moderation.</div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="mt-4 page-section">
+      <h2 class="h5 mb-3 contact_info">Contact Information</h2>
+      <p class="text-secondary mb-3">For further information, collaboration, or project access, please reach out.</p>
+      <div class="d-flex flex-column gap-2 text-secondary">
+        <div><strong>Email:</strong> datascience@gmail.com</div>
+        <div><strong>Phone:</strong> +91 49850 67890</div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="site-footer mt-4">
+      <div class="d-flex justify-content-between gap-2 flex-wrap">
+        <span>Comment Moderation System</span>
+        <span>© 2026 Academic Demo. All rights reserved.</span>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    /* ── Post data ── */
+    const posts = [
+      {
+        initials: "CS", author: "Cricket Social Desk", handle: "@cricketsocialdesk",
+        time: "Apr 29, 2026", location: "IPL 2026", likes: "48.6K likes", comments: "9.2K comments",
+        caption: "Riyan Parag caught in vaping row: Live IPL broadcast visuals appeared to show the Rajasthan Royals captain using a vape inside the dressing room during the PBKS vs RR match. The clip went viral immediately, with fans demanding action because e-cigarettes are banned in India and players are expected to set an example on camera.",
+        tags: ["#RiyanParag", "#IPL2026", "#VapingRow"],
+        sampleComments: [
+          ["RJ", "Rohit Jain", "What a clown move. How do you forget cameras are everywhere?"],
+          ["MR", "Maya Rao", "Question him, fine. But abusing him personally is not needed."],
+          ["DV", "Dev Verma", "Fine him hard. These idiots influence young fans badly."]
+        ]
+      },
+      {
+        initials: "IP", author: "India Price Watch", handle: "@indiapricewatch",
+        time: "Mar 2026", location: "India", likes: "62.4K likes", comments: "12.8K comments",
+        caption: "LPG crisis sparks anger: Reports of gas cylinder shortage and rising household fuel costs have triggered public frustration. Families say refills are delayed, small food businesses fear higher expenses, and political users are blaming the government for poor fuel management.",
+        tags: ["#LPGCrisis", "#GasCylinder", "#Inflation"],
+        sampleComments: [
+          ["PS", "Priya Shah", "Kitchen budgets are already tight. A gas shortage makes daily life even harder."],
+          ["NK", "Nikhil Kapoor", "Government wakes up only during elections. Common people suffer every time."],
+          ["VG", "Vikram Gill", "Useless leaders. They make life expensive and then give speeches."]
+        ]
+      },
+      {
+        initials: "CN", author: "Creator News India", handle: "@creatornewsin",
+        time: "Feb 2025", location: "Mumbai, India", likes: "83.1K likes", comments: "18.4K comments",
+        caption: "Ranveer Allahbadia faces massive backlash over India's Got Latent remark: On the show, he asked a contestant an obscene question involving the contestant's parents and sex. The clip went viral, led to public outrage, complaints and FIRs, and many users began trolling him and the show for crossing the line in the name of comedy.",
+        tags: ["#RanveerAllahbadia", "#IndiasGotLatent", "#CreatorControversy"],
+        sampleComments: [
+          ["IR", "Isha Reddy", "Comedy has limits. Asking that kind of question on a public show was disgusting."],
+          ["SM", "Sameer Mehta", "That was not dark comedy, it was cheap and irresponsible."],
+          ["TN", "Tanya Nair", "These influencers are trash. Ban the whole show."]
+        ]
+      }
+    ];
+
+    /* ── DOM refs ── */
+    const carousel = document.getElementById("postCarousel");
+    const input = document.getElementById("comment-input");
+    const charCount = document.getElementById("char-count");
+    const emptyMsg = document.getElementById("empty-msg");
+    const commentList = document.getElementById("comment-list");
+    const predictionResult = document.getElementById("prediction-result");
+    const errorBanner = document.getElementById("error-banner");
+    const errorMsg = document.getElementById("error-msg");
+
+    /* ── Render post on carousel slide ── */
+    function renderPost(index) {
+      const post = posts[index];
+      document.getElementById("profile-avatar").textContent = post.initials;
+      document.getElementById("profile-name").textContent = post.author;
+      document.getElementById("profile-meta").textContent = `${post.handle} - ${post.time}`;
+      document.getElementById("like-count").textContent = post.likes;
+      document.getElementById("comment-count").textContent = post.comments;
+      document.getElementById("location").textContent = post.location;
+      document.getElementById("caption").innerHTML = `<strong>${post.author}:</strong> ${post.caption}`;
+      document.getElementById("tags").innerHTML = post.tags.map(t => `<span class="badge rounded-pill tag-pill">${t}</span>`).join("");
+
+      commentList.innerHTML = post.sampleComments.map(([initials, name, text]) => `
+        <div class="d-flex gap-2">
+          <div class="comment-avatar">${initials}</div>
+          <div class="comment-box w-100">
+            <div class="fw-bold small">${name}</div>
+            <div>${escapeHtml(text)}</div>
+          </div>
+        </div>`).join("");
+
+      hidePrediction();
+      hideError();
+    }
+
+    carousel.addEventListener("slid.bs.carousel", (e) => renderPost(e.to));
+
+    input.addEventListener("input", () => {
+      charCount.textContent = input.value.length;
+      emptyMsg.classList.add("visually-hidden");
+      input.classList.remove("is-invalid");
+      hideError();
+    });
+
+    /* ── Add comment: calls real /predict endpoint ── */
+    async function addComment(event) {
+      event.preventDefault();
+      const value = input.value.trim();
+
+      if (!value) {
+        emptyMsg.classList.remove("visually-hidden");
+        input.classList.add("is-invalid");
+        input.focus();
+        return;
+      }
+
+      /* Loading state */
+      const btn = document.getElementById("post-btn");
+      btn.disabled = true;
+      btn.textContent = "Checking…";
+      hideError();
+
+      try {
+        const res = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ comment: value })
+        });
+
+        if (!res.ok) {
+          throw new Error(`Server returned ${res.status} ${res.statusText}`);
+        }
+
+        const data = await res.json();
+
+        if (data.error) {
+          throw new Error(data.error);
+        }
+
+        showPrediction(data.label, value);
+
+      } catch (err) {
+        showError("Prediction failed — " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Post Comment";
+      }
+    }
+
+    /* ── Show / hide prediction banner ── */
+    function showPrediction(label, commentText) {
+      const isOffensive = label === "offensive";
+
+      predictionResult.classList.remove("visually-hidden", "result-safe", "result-offensive");
+      predictionResult.classList.add(isOffensive ? "result-offensive" : "result-safe");
+
+      document.getElementById("prediction-icon").textContent = isOffensive ? "⚠️" : "✅";
+      document.getElementById("prediction-label").textContent = isOffensive ? "Offensive" : "Safe";
+      document.getElementById("prediction-sub").textContent = isOffensive
+        ? "— This comment may violate community guidelines."
+        : "— This comment looks clean and safe to post.";
+
+      /* Only add safe comments to the visible list */
+      if (!isOffensive) {
+        const item = document.createElement("div");
+        item.className = "d-flex gap-2";
+        item.innerHTML = `
+          <div class="comment-avatar">YU</div>
+          <div class="comment-box w-100">
+            <div class="fw-bold small">You</div>
+            <div>${escapeHtml(commentText)}</div>
+          </div>`;
+        commentList.prepend(item);
+      }
+
+      clearComment(false);
+    }
+
+    function hidePrediction() {
+      predictionResult.classList.add("visually-hidden");
+    }
+
+    /* ── Show / hide error banner ── */
+    function showError(message) {
+      errorMsg.textContent = message;
+      errorBanner.classList.remove("visually-hidden");
+    }
+
+    function hideError() {
+      errorBanner.classList.add("visually-hidden");
+      errorMsg.textContent = "";
+    }
+
+    /* ── Clear form ── */
+    function clearComment(shouldFocus = true) {
+      input.value = "";
+      charCount.textContent = "0";
+      emptyMsg.classList.add("visually-hidden");
+      input.classList.remove("is-invalid");
+      //hidePrediction();
+      hideError();
+      if (shouldFocus) input.focus();
+    }
+
+    /* ── Escape HTML ── */
+    function escapeHtml(v) {
+      return v
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    renderPost(0);
+  </script>
+</body>
+
+</html>
